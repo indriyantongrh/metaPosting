@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Syarat dan Ketentuan — Autoposting Meta Threads</title>
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-dark: #7c3aed;
+            --bg: #0f0f1a;
+            --surface: #1a1a2e;
+            --surface-light: #232342;
+            --text: #e0e0e0;
+            --text-muted: #9ca3af;
+            --border: #333355;
+            --accent: #f59e0b;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.8;
+            min-height: 100vh;
+        }
+
+        /* Loading overlay */
+        #loading {
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: var(--bg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.3s;
+        }
+        #loading.hidden { opacity: 0; pointer-events: none; }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 4px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--surface) 0%, #16213e 100%);
+            border-bottom: 1px solid var(--border);
+            padding: 2rem 0;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(139,92,246,0.08) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 1; }
+        }
+
+        .header-content { position: relative; z-index: 1; }
+
+        .header h1 {
+            font-size: 2.2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p { color: var(--text-muted); font-size: 1rem; }
+
+        .badge {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.3rem 0.8rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-top: 0.8rem;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-bar ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .nav-bar a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-bar a:hover { color: var(--primary); }
+
+        /* Main Content */
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem;
+        }
+
+        .info-banner {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--accent);
+            border-radius: 8px;
+            padding: 1.2rem 1.5rem;
+            margin-bottom: 2.5rem;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.8rem;
+        }
+
+        .info-banner .icon { font-size: 1.5rem; flex-shrink: 0; }
+
+        .info-banner p { color: var(--text-muted); font-size: 0.92rem; }
+        .info-banner strong { color: var(--accent); }
+
+        /* Sections */
+        .section { margin-bottom: 2.5rem; }
+
+        .section-number {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            width: 36px; height: 36px;
+            line-height: 36px;
+            text-align: center;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 0.9rem;
+            margin-right: 0.7rem;
+            vertical-align: middle;
+        }
+
+        .section h2 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-bottom: 1rem;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+        .section h3 {
+            font-size: 1.05rem;
+            color: var(--primary);
+            margin: 1.2rem 0 0.5rem 0;
+            font-weight: 600;
+        }
+
+        .section p, .section li { color: var(--text); font-size: 0.98rem; margin-bottom: 0.6rem; }
+        .section ul, .section ol { padding-left: 1.5rem; margin-bottom: 0.8rem; }
+        .section li { margin-bottom: 0.4rem; }
+
+        .highlight {
+            background: var(--surface-light);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            padding: 1.2rem 1.5rem;
+            margin: 1rem 0;
+        }
+
+        .highlight code {
+            background: rgba(139, 92, 246, 0.15);
+            color: var(--accent);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        .warning {
+            background: rgba(239, 68, 68, 0.08);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            border-radius: 6px;
+            padding: 1rem 1.3rem;
+            margin: 1rem 0;
+        }
+        .warning::before { content: '⚠️'; margin-right: 0.5rem; }
+
+        .success {
+            background: rgba(16, 185, 129, 0.08);
+            border: 1px solid rgba(16, 185, 129, 0.3);
+            border-radius: 6px;
+            padding: 1rem 1.3rem;
+            margin: 1rem 0;
+        }
+        .success::before { content: '✅'; margin-right: 0.5rem; }
+
+        /* Footer */
+        .footer {
+            background: var(--surface);
+            border-top: 1px solid var(--border);
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .footer p { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.3rem; }
+        .footer .copyright { color: var(--primary); font-weight: 600; }
+
+        /* Table */
+        table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        table th, table td {
+            border: 1px solid var(--border);
+            padding: 0.8rem 1rem;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+        table th {
+            background: var(--surface-light);
+            color: var(--primary);
+            font-weight: 600;
+        }
+        table tr:hover td { background: rgba(139, 92, 246, 0.05); }
+
+        .divider { border: none; border-top: 1px solid var(--border); margin: 2rem 0; }
+
+        .back-top {
+            display: inline-block;
+            background: var(--primary);
+            color: white;
+            padding: 0.5rem 1.2rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            transition: background 0.3s;
+        }
+        .back-top:hover { background: var(--primary-dark); }
+
+        @media (max-width: 600px) {
+            .header h1 { font-size: 1.5rem; }
+            .container { padding: 2rem 1rem; }
+            .nav-bar ul { gap: 0.8rem; }
+            .nav-bar a { font-size: 0.8rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LOADING -->
+    <div id="loading">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-content">
+            <h1>📜 Syarat dan Ketentuan Autoposting</h1>
+            <p id="header-subtitle">Meta Threads Auto-Poster Service</p>
+            <span class="badge">Versi 1.0 — 14 Mei 2026</span>
+        </div>
+    </header>
+
+    <!-- NAVIGATION -->
+    <nav class="nav-bar">
+        <ul>
+            <li><a href="#pendahuluan">Pendahuluan</a></li>
+            <li><a href="#definisi">Definisi</a></li>
+            <li><a href="#kelayakan">Kelayakan</a></li>
+            <li><a href="#keamanan">Keamanan</a></li>
+            <li><a href="#penggunaan">Penggunaan</a></li>
+            <li><a href="#konten">Kebijakan Konten</a></li>
+            <li><a href="#hak">Hak KI</a></li>
+            <li><a href="#privasi">Privasi</a></li>
+            <li><a href="#penyangkalan">Disclaimer</a></li>
+            <li><a href="#hubungi">Hubungi</a></li>
+        </ul>
+    </nav>
+
+    <!-- MAIN CONTENT -->
+    <main class="container">
+
+        <div class="info-banner">
+            <span class="icon">ℹ️</span>
+            <div>
+                <p><strong>Perhatian:</strong> Dengan mengakses dan menggunakan layanan Autoposting Meta Threads, Anda dianggap telah membaca, memahami, dan menyetujui seluruh syarat dan ketentuan yang tercantum di halaman ini.</p>
+            </div>
+        </div>
+
+        <!-- SECTION 1 -->
+        <section class="section" id="pendahuluan">
+            <span class="section-number">1</span>
+            <h2>Pendahuluan</h2>
+            <p>Dokumen Syarat dan Ketentuan ini mengatur penggunaan layanan <strong>Autoposting Meta Threads</strong> ("layanan") yang disediakan oleh <span id="dev-name">pengembang</span> ("kami") untuk mempublikasikan konten otomatis ke platform Meta Threads.</p>
+            <p>Dengan mengakses atau menggunakan layanan ini, Anda menyetujui semua syarat dan ketentuan yang berlaku.</p>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 2 -->
+        <section class="section" id="definisi">
+            <span class="section-number">2</span>
+            <h2>Definisi</h2>
+            <table>
+                <thead><tr><th>Istilah</th><th>Penjelasan</th></tr></thead>
+                <tbody>
+                    <tr><td><strong>Autoposting</strong></td><td>Fitur yang memungkinkan pengguna menjadwalkan dan mempublikasikan konten secara otomatis ke Meta Threads.</td></tr>
+                    <tr><td><strong>Meta Threads</strong></td><td>Platform media sosial milik Meta Platforms, Inc.</td></tr>
+                    <tr><td><strong>API</strong></td><td>Application Programming Interface yang menghubungkan layanan ini dengan Meta Threads.</td></tr>
+                    <tr><td><strong>Pengguna</strong></td><td>Individu atau entitas yang menggunakan layanan ini.</td></tr>
+                    <tr><td><strong>Akun</strong></td><td>Akun Meta Threads yang terhubung ke layanan autoposting.</td></tr>
+                </tbody>
+            </table>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 3 -->
+        <section class="section" id="kelayakan">
+            <span class="section-number">3</span>
+            <h2>Kelayakan Pengguna</h2>
+            <ul>
+                <li>✅ Anda berusia minimal <strong>18 tahun</strong> atau telah mencapai usia hukum di wilayah Anda.</li>
+                <li>✅ Anda memiliki akun Meta Threads yang <strong>aktif dan sah</strong>.</li>
+                <li>✅ Anda memiliki <strong>hak dan wewenang penuh</strong> untuk menggunakan akun tersebut.</li>
+                <li>✅ Anda telah membaca dan menyetujui <strong>Kebijakan Komunitas</strong> serta <strong>Terms of Service</strong> Meta Threads.</li>
+                <li>✅ Akun Anda <strong>tidak dilarang</strong> menggunakan layanan Meta Threads karena pelanggaran sebelumnya.</li>
+            </ul>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 4 -->
+        <section class="section" id="keamanan">
+            <span class="section-number">4</span>
+            <h2>Akun dan Keamanan</h2>
+            <ul>
+                <li>Anda bertanggung jawab <strong>penuh</strong> atas keamanan kredensial akun Meta Threads yang Anda hubungkan.</li>
+                <li>Gunakan <strong>autentikasi dua faktor (2FA)</strong> untuk melindungi akun Anda.</li>
+                <li>Kami <strong>tidak pernah</strong> meminta password akun Meta Threads Anda secara langsung.</li>
+                <li>Segera laporkan kepada kami jika terjadi <strong>akses tidak sah</strong> ke akun Anda.</li>
+                <li>Kami berhak mencabut akses jika terdeteksi <strong>aktivitas mencurigakan</strong> atau pelanggaran keamanan.</li>
+            </ul>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 5 -->
+        <section class="section" id="penggunaan">
+            <span class="section-number">5</span>
+            <h2>Penggunaan Layanan</h2>
+            <h3>✅ Yang Diperbolehkan:</h3>
+            <ul>
+                <li>Menjadwalkan postingan teks, gambar, dan tautan ke Meta Threads sesuai jadwal yang Anda tentukan.</li>
+                <li>Mengelola beberapa akun (jika didukung oleh layanan).</li>
+                <li>Menggunakan fitur analitik tambahan yang disediakan.</li>
+            </ul>
+            <h3>🚫 Yang Dilarang:</h3>
+            <div class="warning">
+                <p><strong>Spam</strong> — Memposting konten berulang secara berlebihan yang mengganggu pengguna lain.</p>
+                <p><strong>Bot aktif palsu</strong> — Menyembunyikan bahwa konten diposting secara otomatis dari akun pribadi.</p>
+                <p><strong>Konten ilegal</strong> — Memposting materi yang melanggar hukum di wilayah yurisdiksi Anda.</p>
+                <p><strong>Konten melanggar hak</strong> — Memposting materi yang melanggar hak cipta, merek dagang, atau privasi pihak lain.</p>
+                <p><strong>Manipulasi platform</strong> — Menggunakan layanan untuk memanipulasi algoritma, tren, atau engagement secara tidak wajar.</p>
+                <p><strong>Scraping / data mining</strong> — Mengekstrak data pengguna Meta Threads melalui layanan ini.</p>
+            </div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 6 -->
+        <section class="section" id="konten">
+            <span class="section-number">6</span>
+            <h2>Kebijakan Konten</h2>
+            <p>Anda <strong>bertanggung jawab sepenuhnya</strong> atas semua konten yang diposting melalui layanan ini.</p>
+            <p>Kami berhak, namun tidak berkewajiban, untuk <strong>menolak atau menghapus</strong> konten yang melanggar syarat dan ketentuan ini.</p>
+            <p>Konten berikut <strong>dilarang keras</strong>:</p>
+            <ul>
+                <li>Ujaran kebencian (<em>hate speech</em>)</li>
+                <li>Konten kekerasan atau eksploitasi</li>
+                <li>Konten seksual eksplisit atau pelecehan</li>
+                <li>Informasi menyesatkan atau hoaks</li>
+                <li>Promosi barang/jasa ilegal</li>
+            </ul>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 7 -->
+        <section class="section" id="hak">
+            <span class="section-number">7</span>
+            <h2>Hak Kekayaan Intelektual</h2>
+            <div class="highlight">
+                <p>🎨 Semua konten yang diposting melalui layanan ini tetap menjadi <strong>hak kekayaan intelektual Anda</strong> sebagai pengguna. Kami tidak mengklaim kepemilikan atas konten yang Anda posting.</p>
+            </div>
+            <p>Anda memberikan kami <strong>lisensi terbatas, non-eksklusif, dan dapat dicabut</strong> untuk mengakses dan menampilkan konten Anda sebatas yang diperlukan untuk menyediakan layanan.</p>
+            <p>Kami menghormati hak cipta pihak ketiga. Jika Anda melaporkan pelanggaran hak cipta, kami akan menindaklanjuti sesuai dengan hukum yang berlaku.</p>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 8 -->
+        <section class="section" id="hak-layanan">
+            <span class="section-number">8</span>
+            <h2>Hak Cipta Layanan</h2>
+            <p>Kode sumber, desain antarmuka, logo, dan dokumentasi layanan ini dilindungi hak cipta oleh <span id="dev-name2">pengembang</span>.</p>
+            <p>Anda <strong>dilarang</strong> untuk:</p>
+            <ul>
+                <li>Mereproduksi, mendistribusikan, atau menjual layanan tanpa izin tertulis.</li>
+                <li>Melakukan <strong>reverse engineering</strong> terhadap layanan.</li>
+                <li>Menggunakan layanan untuk tujuan komersial tanpa persetujuan sebelumnya.</li>
+            </ul>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 9 -->
+        <section class="section" id="privasi">
+            <span class="section-number">9</span>
+            <h2>Privasi dan Data Pengguna</h2>
+            <p>Penggunaan layanan ini tunduk pada <strong>Kebijakan Privasi</strong> kami.</p>
+            <h3>Data yang Kami Kumpulkan:</h3>
+            <table>
+                <thead><tr><th>Jenis Data</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                    <tr><td>Info Akun</td><td>Token akses dan ID akun Meta Threads yang Anda hubungkan</td></tr>
+                    <tr><td>Data Postingan</td><td>Data jadwal dan konten postingan Anda</td></tr>
+                    <tr><td>Log Aktivitas</td><td>Catatan penggunaan layanan Anda</td></tr>
+                </tbody>
+            </table>
+            <div class="success">
+                <p><strong>Jaminan Privasi:</strong> Data Anda <strong>tidak akan dijual</strong> kepada pihak ketiga untuk tujuan pemasaran. Data akan disimpan selama layanan aktif dan dapat diminta untuk dihapus kapan saja.</p>
+            </div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 10 -->
+        <section class="section" id="penyangkalan">
+            <span class="section-number">10</span>
+            <h2>Penyangkalan Tanggung Jawab (Disclaimer)</h2>
+            <p>Layanan ini disediakan <strong>"APA ADANYA"</strong> (<em>AS IS</em>) tanpa jaminan apapun, baik tersurat maupun tersirat.</p>
+            <p>Kami <strong>tidak menjamin</strong> bahwa:</p>
+            <ul>
+                <li>Layanan akan selalu tersedia, aman, atau bebas dari kesalahan.</li>
+                <li>Postingan akan selalu berhasil dipublikasikan tepat waktu.</li>
+                <li>Layanan akan kompatibel dengan semua perubahan yang dibuat oleh Meta pada API atau platform Threads.</li>
+            </ul>
+            <p>Kami <strong>tidak bertanggung jawab</strong> atas:</p>
+            <ul>
+                <li>Kerugian langsung, tidak langsung, insiden atau konsekuensial dari penggunaan layanan.</li>
+                <li>Penangguhan atau pembatasan akun Meta Threads Anda oleh Meta.</li>
+                <li>Hilangnya data atau konten karena gangguan teknis.</li>
+            </ul>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 11 -->
+        <section class="section" id="keterbatasan">
+            <span class="section-number">11</span>
+            <h2>Keterbatasan Tanggung Jawab</h2>
+            <p>Selama batas yang diizinkan oleh hukum yang berlaku, total tanggung jawab kami terhadap Anda tidak akan melebihi <strong>jumlah yang Anda bayarkan</strong> (jika ada) untuk menggunakan layanan dalam <strong>12 bulan</strong> terakhir.</p>
+            <p>Batasan di atas tidak berlaku untuk kerugian yang timbul dari <strong>kelalaian fatal, penipuan, atau pelanggaran hukum</strong> yang berlaku.</p>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 12 -->
+        <section class="section" id="perubahan">
+            <span class="section-number">12</span>
+            <h2>Perubahan Syarat dan Ketentuan</h2>
+            <ul>
+                <li>Kami berhak untuk <strong>memperbarui</strong> syarat dan ketentuan ini dari waktu ke waktu.</li>
+                <li>Setiap perubahan akan diumumkan melalui halaman ini dan/atau notifikasi.</li>
+                <li>Penggunaan berkelanjutan layanan setelah perubahan diterapkan dianggap sebagai <strong>penerimaan</strong> terhadap syarat yang telah diperbarui.</li>
+                <li>Kami sangat menyarankan Anda untuk <strong>memeriksa halaman ini secara berkala</strong>.</li>
+            </ul>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 13 -->
+        <section class="section" id="penghentian">
+            <span class="section-number">13</span>
+            <h2>Penghentian Layanan</h2>
+            <p>Kami dapat <strong>menghentikan</strong> atau <strong>membatalkan</strong> akses Anda ke layanan ini, baik sementara maupun permanen, tanpa pemberitahuan sebelumnya jika:</p>
+            <ul>
+                <li>Anda melanggar syarat dan ketentuan ini.</li>
+                <li>Diwajibkan oleh hukum atau perintah pengadilan.</li>
+                <li>Layanan tidak lagi layak secara teknis atau komersial.</li>
+            </ul>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 14 -->
+        <section class="section" id="hukum">
+            <span class="section-number">14</span>
+            <h2>Hukum yang Berlaku dan Penyelesaian Sengketa</h2>
+            <p>Syarat dan ketentuan ini diatur oleh hukum <strong>Republik Indonesia</strong>.</p>
+            <p>Setiap sengketa akan diselesaikan melalui <strong>musyawarah</strong> terlebih dahulu.</p>
+            <p>Jika tidak dapat diselesaikan dalam waktu <strong>30 hari kerja</strong>, sengketa akan diselesaikan oleh <strong>lembaga arbitrasi / pengadilan</strong> yang berwenang.</p>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 15 — DINAMIS -->
+        <section class="section" id="hubungi">
+            <span class="section-number">15</span>
+            <h2>Hubungi Kami</h2>
+            <p>Jika Anda memiliki pertanyaan, silakan hubungi kami:</p>
+            <div class="highlight">
+                <p id="contact-email">📧 <strong>Email:</strong> loading...</p>
+                <p id="contact-github">🐙 <strong>GitHub:</strong> loading...</p>
+                <p id="contact-website">🌐 <strong>Website:</strong> loading...</p>
+            </div>
+        </section>
+
+        <hr class="divider">
+
+        <!-- SECTION 16 -->
+        <section class="section" id="lisensi">
+            <span class="section-number">16</span>
+            <h2>Lisensi</h2>
+            <div class="highlight">
+                <p>📄 Proyek ini dilisensikan di bawah <strong>MIT License</strong> — lihat file <code>LICENSE</code> untuk informasi lebih lanjut.</p>
+            </div>
+        </section>
+
+        <div style="text-align:center;">
+            <a href="#" class="back-top">⬆️ Kembali ke Atas</a>
+        </div>
+
+    </main>
+
+    <!-- FOOTER — DINAMIS -->
+    <footer class="footer">
+        <p>📜 Syarat dan Ketentuan — <span id="footer-project">Autoposting Meta Threads</span></p>
+        <p>Versi 1.0 — Terakhir diperbarui: 14 Mei 2026</p>
+        <p class="copyright">© <span id="footer-year">2026</span> <span id="footer-dev">Nama Pengembang</span>. Seluruh hak dilindungi undang-undang.</p>
+        <p style="margin-top:0.8rem;font-size:0.8rem;">⚠️ Template umum, bukan saran hukum. Konsultasi dengan profesional hukum.</p>
+    </footer>
+
+    <!-- DYNAMIC CONFIG LOADER -->
+    <script>
+        // Fallback values jika config.json tidak ditemukan
+        const DEFAULTS = {
+            projectName: "Autoposting Meta Threads",
+            developer: "Nama Pengembang",
+            email: "your-email@example.com",
+            githubUsername: "username",
+            githubRepo: "repository-name",
+            website: "https://yourwebsite.com",
+            year: 2026
+        };
+
+        // Coba load config.json
+        fetch('config.json')
+            .then(response => {
+                if (!response.ok) throw new Error('Config not found');
+                return response.json();
+            })
+            .then(config => applyConfig(config))
+            .catch(() => applyConfig(DEFAULTS))
+            .finally(() => {
+                document.getElementById('loading').classList.add('hidden');
+            });
+
+        function applyConfig(cfg) {
+            const githubUrl = 'https://github.com/' + (cfg.githubUsername || '') + '/' + (cfg.githubRepo || '');
+            const siteUrl = cfg.website || '#';
+
+            // Hubungi section
+            document.getElementById('contact-email').innerHTML =
+                '📧 <strong>Email:</strong> <a href="mailto:' + (cfg.email || '') + '" style="color:var(--accent);">' + (cfg.email || '') + '</a>';
+
+            document.getElementById('contact-github').innerHTML =
+                '🐙 <strong>GitHub:</strong> <a href="' + githubUrl + '" target="_blank" rel="noopener" style="color:var(--primary);">' + githubUrl.replace('https://','') + '</a>';
+
+            document.getElementById('contact-website').innerHTML =
+                '🌐 <strong>Website:</strong> <a href="' + siteUrl + '" target="_blank" rel="noopener" style="color:var(--primary);">' + (siteUrl.replace('https://','').replace('http://','')) + '</a>';
+
+            // Footer
+            document.getElementById('footer-project').textContent = cfg.projectName || DEFAULTS.projectName;
+            document.getElementById('footer-year').textContent = cfg.year || DEFAULTS.year;
+            document.getElementById('footer-dev').textContent = cfg.developer || DEFAULTS.developer;
+
+            // Pengembang references
+            const devSpans = document.querySelectorAll('#dev-name, #dev-name2');
+            devSpans.forEach(el => el.textContent = cfg.developer || DEFAULTS.developer);
+        }
+    </script>
+
+</body>
+</html>
